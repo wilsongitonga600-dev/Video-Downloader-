@@ -1,5 +1,5 @@
 const http = require("http");
-const { spawn } = require("child_process");
+const { spawn, spawnSync } = require("child_process");
 const fs = require("fs");
 const path = require("path");
 
@@ -29,6 +29,24 @@ const server = http.createServer((req, res) => {
         );
     }
 
+    if (req.method === "GET" && req.url === "/files") {
+        try {
+            const files = fs.readdirSync(DOWNLOAD_DIR)
+                .filter(name => /\.(mp4|mkv|webm|m4a|mp3)$/i.test(name))
+                .filter(name => !/\.(f[\w-]+|temp)\.\w+$/i.test(name))
+                .map(name => ({ name, stat: fs.statSync(path.join(DOWNLOAD_DIR, name)) }))
+                .filter(file => file.stat.isFile())
+                .sort((a, b) => b.stat.mtimeMs - a.stat.mtimeMs)
+                .map(file => ({ name: file.name, size: file.stat.size }));
+
+            res.writeHead(200, { "Content-Type": "application/json" });
+            return res.end(JSON.stringify(files));
+        } catch (error) {
+            res.writeHead(500);
+            return res.end(error.message);
+        }
+    }
+
     if (req.method === "POST" && req.url === "/download") {
         let body = "";
 
@@ -36,7 +54,7 @@ const server = http.createServer((req, res) => {
 
         req.on("end", () => {
             try {
-                const { url, quality } = JSON.parse(body);
+                const { url, quality, format } = JSON.parse(body);
 
                 const parsed = new URL(url);
 
@@ -48,6 +66,10 @@ const server = http.createServer((req, res) => {
                     throw new Error("Invalid quality selection");
                 }
 
+                if (spawnSync("ffmpeg", ["-version"]).status !== 0) {
+                    throw new Error("ffmpeg not found. In Termux run: pkg install ffmpeg");
+                }
+
                 res.writeHead(200, {
                     "Content-Type": "text/plain; charset=utf-8",
                     "Transfer-Encoding": "chunked"
@@ -56,23 +78,28 @@ const server = http.createServer((req, res) => {
                 const args = [
                     "--no-playlist",
                     "-f", qualities[quality],
+                    "-S", format === "compat"
+                        ? "res,fps,vcodec:h264,acodec:m4a"
+                        : "res,fps,vcodec:av01",
                     "--merge-output-format", "mp4",
                     "-P", DOWNLOAD_DIR,
+                    "-o", "%(title).150B.%(ext)s",
+                    "--restrict-filenames",
                     "--newline",
                     url
                 ];
 
-                const process = spawn("yt-dlp", args);
+                const child = spawn("yt-dlp", args);
 
-                process.stdout.on("data", data => {
+                child.stdout.on("data", data => {
                     res.write(data.toString());
                 });
 
-                process.stderr.on("data", data => {
+                child.stderr.on("data", data => {
                     res.write(data.toString());
                 });
 
-                process.on("close", code => {
+                child.on("close", code => {
                     res.end(
                         code === 0
                             ? "\nDOWNLOAD COMPLETE!"
@@ -80,7 +107,7 @@ const server = http.createServer((req, res) => {
                     );
                 });
 
-                process.on("error", error => {
+                child.on("error", error => {
                     res.end(`\nERROR: ${error.message}`);
                 });
 

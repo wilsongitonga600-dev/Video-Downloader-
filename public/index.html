@@ -7,101 +7,30 @@
 <title>YT Downloader</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    min-height: 100vh;
-    background: #101114;
-    color: #f5f5f5;
-    font-family: Arial, sans-serif;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-}
-
-.container {
-    width: 100%;
-    max-width: 430px;
-    background: #191b20;
-    border: 1px solid #30333b;
-    border-radius: 16px;
-    padding: 25px;
-}
-
-h2 {
-    margin: 0 0 8px;
-}
-
-.subtitle {
-    color: #9296a1;
-    font-size: 14px;
-    margin-bottom: 25px;
-}
-
-label {
-    display: block;
-    font-size: 13px;
-    margin-bottom: 9px;
-    color: #c4c6ce;
-}
-
-input, select {
-    width: 100%;
-    padding: 14px;
-    background: #101114;
-    border: 1px solid #363943;
-    color: white;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    outline: none;
-    font-size: 14px;
-}
-
-input:focus, select:focus {
-    border-color: #a855f7;
-}
-
-button {
-    width: 100%;
-    padding: 14px;
-    background: #9333ea;
-    border: none;
-    border-radius: 8px;
-    color: white;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: .5;
-    cursor: wait;
-}
-
-#status {
-    background: #101114;
-    border: 1px solid #30333b;
-    border-radius: 8px;
-    margin-top: 20px;
-    padding: 14px;
-    min-height: 75px;
-    max-height: 220px;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    font-size: 12px;
-    color: #a5e5b5;
-}
-
-.destination {
-    color: #9296a1;
-    font-size: 12px;
-    margin-top: 18px;
-}
+:root { --bg:#2a0a14; --panel:#3d1020; --field:#250811; --line:#6e2a3d; --wine:#8e1f3d; --text:#f8e9e6; --muted:#cfa3a8; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; background:var(--bg); color:var(--text); font:15px system-ui,sans-serif; }
+.container { width:100%; max-width:420px; background:var(--panel); border-radius:36px; padding:28px 22px; }
+h2 { margin:0 0 4px; text-align:center; font:600 28px Georgia,serif; }
+.subtitle,.destination { color:var(--muted); font-size:13px; text-align:center; }
+.subtitle { margin-bottom:24px; }
+.destination { margin-top:14px; }
+input[type=url] { width:100%; padding:14px 20px; background:var(--field); border:1px solid var(--line); border-radius:999px; color:var(--text); font-size:15px; }
+fieldset { border:0; padding:0; margin:18px 0 0; display:flex; flex-wrap:wrap; gap:8px; }
+legend { margin-bottom:8px; color:var(--muted); font-size:13px; }
+fieldset label { flex:1; }
+fieldset input { position:absolute; opacity:0; }
+fieldset span { display:block; padding:10px 12px; text-align:center; white-space:nowrap; border:1px solid var(--line); border-radius:999px; cursor:pointer; }
+fieldset input:checked + span { background:var(--text); border-color:var(--text); color:var(--wine); font-weight:700; }
+fieldset input:focus-visible + span, input[type=url]:focus-visible, button:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
+button { width:100%; margin-top:24px; padding:15px; background:var(--wine); border:0; border-radius:999px; color:var(--text); font-size:16px; font-weight:700; cursor:pointer; }
+button:disabled { opacity:.6; cursor:wait; }
+#status { margin-top:18px; padding:16px 20px; min-height:70px; max-height:200px; overflow-y:auto; background:var(--field); border-radius:24px; white-space:pre-wrap; overflow-wrap:anywhere; font:12px monospace; color:var(--muted); scrollbar-width:none; }
+h3 { margin:22px 0 8px; font:600 18px Georgia,serif; }
+#files { list-style:none; margin:0; padding:0; max-height:260px; overflow-y:auto; }
+#files li { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px; padding:12px 18px; background:var(--field); border-radius:999px; font-size:13px; }
+#files span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+#files span + span { color:var(--muted); white-space:nowrap; }
 </style>
 </head>
 
@@ -117,22 +46,28 @@ button:disabled {
 
     <form id="downloadForm">
 
-        <label>Video URL</label>
+        
         <input
             type="url"
             id="url"
+            aria-label="Video URL"
             placeholder="Paste video link here"
             required
         >
 
-        <label>Video Quality</label>
-        <select id="quality">
-            <option value="360">360p</option>
-            <option value="480">480p</option>
-            <option value="720" selected>720p HD</option>
-            <option value="1080">1080p Full HD</option>
-            <option value="best">Best available</option>
-        </select>
+        <fieldset>
+            <legend>Quality</legend>
+            <label><input type="radio" name="quality" value="360"><span>360p</span></label>
+            <label><input type="radio" name="quality" value="480"><span>480p</span></label>
+            <label><input type="radio" name="quality" value="720" checked><span>720p</span></label>
+            <label><input type="radio" name="quality" value="1080"><span>1080p</span></label>
+            <label><input type="radio" name="quality" value="best"><span>Best</span></label>
+        </fieldset>
+        <fieldset>
+            <legend>File type</legend>
+            <label><input type="radio" name="format" value="small" checked><span>Smaller size</span></label>
+            <label><input type="radio" name="format" value="compat"><span>Plays anywhere</span></label>
+        </fieldset>
 
         <button id="downloadBtn" type="submit">
             Download MP4
@@ -141,6 +76,9 @@ button:disabled {
     </form>
 
     <div id="status">Ready to download.</div>
+
+    <h3>Downloads</h3>
+    <ul id="files"></ul>
 
     <div class="destination">
         Save location: Internal Storage / mp4
@@ -152,6 +90,36 @@ button:disabled {
 const form = document.getElementById("downloadForm");
 const statusBox = document.getElementById("status");
 const button = document.getElementById("downloadBtn");
+
+const fileList = document.getElementById("files");
+
+function addRow(...texts) {
+    const row = document.createElement("li");
+    for (const text of texts) {
+        const part = document.createElement("span");
+        part.textContent = text;
+        row.append(part);
+    }
+    fileList.append(row);
+}
+
+async function loadFiles() {
+    try {
+        const response = await fetch("/files");
+        if (!response.ok) throw new Error();
+        const files = await response.json();
+        fileList.textContent = "";
+        if (!files.length) addRow("No downloads yet.");
+        for (const file of files) {
+            addRow(file.name, (file.size / 1048576).toFixed(1) + " MB");
+        }
+    } catch {
+        fileList.textContent = "";
+        addRow("Couldn't load the list. Check the server.");
+    }
+}
+
+loadFiles();
 
 form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -168,7 +136,8 @@ form.addEventListener("submit", async (e) => {
             },
             body: JSON.stringify({
                 url: document.getElementById("url").value,
-                quality: document.getElementById("quality").value
+                quality: form.elements.quality.value,
+                format: form.elements.format.value
             })
         });
 
@@ -184,13 +153,14 @@ form.addEventListener("submit", async (e) => {
 
             if (done) break;
 
-            statusBox.textContent += decoder.decode(value);
+            statusBox.textContent += decoder.decode(value, { stream: true });
             statusBox.scrollTop = statusBox.scrollHeight;
         }
 
     } catch (error) {
         statusBox.textContent += "\nERROR: " + error.message;
     } finally {
+        loadFiles();
         button.disabled = false;
         button.textContent = "Download MP4";
     }

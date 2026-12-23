@@ -1,0 +1,5 @@
+yt-dlp[default]
+
+# System packages (install with pkg or apt, not pip):
+# ffmpeg
+# nodejs
